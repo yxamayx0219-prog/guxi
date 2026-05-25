@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+<!-- PWA Manifest -->
+<link rel="manifest" href="manifest.json">
+
+<!-- iOS PWA 支持 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="股析">
+<link rel="apple-touch-icon" href="icon.svg">
+
+<!-- Android / Chrome PWA -->
+<meta name="theme-color" content="#0f1118">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="股析">
+
+<!-- 通用 -->
+<title>股析 - 股票智能分析</title>
+<meta name="description" content="AI驱动的股票实时行情与智能分析工具">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+
+<link rel="stylesheet" href="css/style.css">
+
+<!-- Service Worker 注册 -->
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').then(function (reg) {
+        console.log('[PWA] Service Worker 注册成功:', reg.scope);
+      }).catch(function (err) {
+        console.log('[PWA] Service Worker 注册失败（仅影响离线功能）:', err);
+      });
+    });
+  }
+</script>
+</head>
+<body>
+
+<!-- ===== Phone Frame ===== -->
+<div class="phone-frame">
+  <div class="phone-inner" id="phoneInner">
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <span id="statusTime">9:41</span>
+      <span class="icons">
+        <span>📶</span>
+        <span>📶</span>
+        <span>🔋</span>
+      </span>
+    </div>
+
+    <!-- Header -->
+    <div class="header">
+      <div class="title-area">
+        <span class="logo">◆</span>
+        <h1>股析</h1>
+        <span class="version">v1.0</span>
+      </div>
+      <div class="header-actions">
+        <span class="header-btn fav-btn" id="favStar" title="收藏">☆</span>
+        <span class="header-btn" id="favoritesBtn">自选</span>
+        <span class="header-btn settings-btn" id="settingsBtn" title="设置">⚙</span>
+      </div>
+    </div>
+
+    <!-- Search Section -->
+    <div class="search-section">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="输入股票代码或名称..."
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+        >
+        <span class="search-clear" id="searchClear">✕</span>
+      </div>
+
+      <!-- Suggestion Dropdown -->
+      <div class="suggestion-list" id="suggestionList"></div>
+    </div>
+
+    <!-- Search History Inline -->
+    <div class="history-section" id="historySection">
+      <div class="history-section-header">
+        <span class="label">🕐 搜索历史</span>
+        <button class="clear-btn" id="clearHistoryBtn">清除</button>
+      </div>
+      <div class="history-inline-list"></div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" id="emptyState">
+      <span class="icon">📈</span>
+      <span class="title">搜索股票开始分析</span>
+      <span class="desc">输入股票代码或名称<br>获取实时行情与 AI 智能分析</span>
+    </div>
+
+    <!-- Error State -->
+    <div class="error-state" id="errorState">
+      <span class="icon">⚠️</span>
+      <span class="message" id="errorMessage">加载失败</span>
+      <button class="retry-btn" id="retryBtn">重新加载</button>
+    </div>
+
+    <!-- Stock Data Section -->
+    <div class="stock-section" id="stockSection">
+
+      <!-- Stock Main Info -->
+      <div class="stock-main">
+        <div class="stock-name-area">
+          <div class="name" id="stockName">--</div>
+          <div class="code-line">
+            <span id="stockCode">--</span>
+          </div>
+        </div>
+        <div class="stock-price-area">
+          <div class="price flat" id="stockPriceWrapper">
+            <span id="stockPrice">--</span>
+          </div>
+          <div class="change flat" id="stockChange">--</div>
+        </div>
+      </div>
+
+      <!-- Quick Stats -->
+      <div class="quick-stats">
+        <div class="quick-stat">
+          <div class="label">最高</div>
+          <div class="value" id="statHigh">--</div>
+        </div>
+        <div class="quick-stat">
+          <div class="label">最低</div>
+          <div class="value" id="statLow">--</div>
+        </div>
+        <div class="quick-stat">
+          <div class="label">昨收</div>
+          <div class="value" id="statPrevClose">--</div>
+        </div>
+        <div class="quick-stat">
+          <div class="label">今开</div>
+          <div class="value" id="statOpen">--</div>
+        </div>
+      </div>
+
+      <!-- Core Metrics -->
+      <div class="section-title">
+        <span>📊 核心指标</span>
+        <span class="badge" id="currentDatetime">--</span>
+      </div>
+
+      <div class="metric-grid" id="metricGrid">
+        <!-- Dynamic rendering -->
+      </div>
+
+      <div style="height:12px;"></div>
+
+      <!-- MA Section -->
+      <div class="ma-section" id="maSection" style="display:none;">
+        <div class="ma-title">📈 移动平均线 (MA)</div>
+        <div class="ma-row">
+          <span class="ma-tag"><strong>MA5</strong><span class="val" id="ma5">--</span></span>
+          <span class="ma-tag"><strong>MA10</strong><span class="val" id="ma10">--</span></span>
+          <span class="ma-tag"><strong>MA30</strong><span class="val" id="ma30">--</span></span>
+          <span class="ma-tag"><strong>MA60</strong><span class="val" id="ma60">--</span></span>
+        </div>
+      </div>
+
+      <div style="height:12px;"></div>
+
+      <!-- AI Tags -->
+      <div class="section-title">⚡ AI 智能分析</div>
+      <div class="ai-tags">
+        <span class="ai-tag tech">技术面</span>
+        <span class="ai-tag fund">资金面</span>
+        <span class="ai-tag basic">基本面</span>
+      </div>
+    </div>
+
+    <!-- AI Analysis Button (Fixed Bottom) -->
+    <div class="bottom-bar">
+      <button class="analysis-btn" id="analysisBtn">
+        <span class="sparkle">✨</span>
+        AI 智能分析
+        <span class="model-name">DeepSeek</span>
+      </button>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+      <div class="spinner"></div>
+      <div class="text" id="loadingText">DeepSeek 正在分析...</div>
+      <div class="subtext" id="loadingSubtext">基于实时行情数据进行多维度研判</div>
+    </div>
+
+    <!-- Analysis Result Page -->
+    <div class="analysis-page" id="analysisPage">
+      <div class="analysis-header">
+        <span class="close-btn" id="closeAnalysisBtn">✕</span>
+        <h2 id="analysisTitle">AI 分析报告</h2>
+        <button class="action-btn" id="copyAnalysisBtn">📋 复制</button>
+        <button class="action-btn primary" id="refreshAnalysisBtn">🔄 重新分析</button>
+      </div>
+
+      <div class="analysis-content" id="analysisContent">
+        <!-- Dynamic rendering -->
+      </div>
+    </div>
+
+    <!-- Favorites Page -->
+    <div class="favorites-page" id="favoritesPage">
+      <div class="favorites-header">
+        <span class="close-btn" id="closeFavoritesBtn">←</span>
+        <h2>自选股</h2>
+        <span class="count" id="favoritesCount">0</span>
+      </div>
+      <div class="favorites-list" id="favoritesList">
+        <!-- Dynamic rendering -->
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="settings-modal" id="settingsModal">
+      <div class="settings-overlay" id="settingsOverlay"></div>
+      <div class="settings-panel">
+        <h3>⚙️ 设置</h3>
+        <div class="form-group">
+          <label for="apiKeyInput">DeepSeek API Key</label>
+          <input
+            type="text"
+            id="apiKeyInput"
+            placeholder="sk-xxxxxxxxxxxxxxxx"
+            autocomplete="off"
+          >
+          <div class="hint">
+            在 <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">platform.deepseek.com</a> 获取<br>
+            留空则使用内置演示分析模式
+          </div>
+        </div>
+        <div class="settings-actions">
+          <button class="btn btn-secondary" id="closeSettingsBtn">取消</button>
+          <button class="btn btn-primary" id="saveSettingsBtn">保存</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+  </div><!-- /phone-inner -->
+</div><!-- /phone-frame -->
+
+<div class="scene-label">📱 股析 · 实时行情 + AI 智能分析</div>
+
+<!-- JavaScript Modules -->
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/app.js"></script>
+
+<!-- Status Bar Time -->
+<script>
+(function updateStatusTime() {
+  var el = document.getElementById('statusTime');
+  if (!el) return;
+  var now = new Date();
+  var h = now.getHours();
+  var m = String(now.getMinutes()).padStart(2, '0');
+  el.textContent = h + ':' + m;
+  setTimeout(updateStatusTime, 60000);
+})();
+</script>
+
+</body>
+</html>

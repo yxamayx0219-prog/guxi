@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0f1118"/>
+      <stop offset="100%" style="stop-color:#1a1d25"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#4e8ef7"/>
+      <stop offset="100%" style="stop-color:#6c5ce7"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 背景圆角矩形 -->
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+
+  <!-- 外圈发光环 -->
+  <circle cx="256" cy="236" r="180" fill="none" stroke="rgba(78,142,247,.15)" stroke-width="2"/>
+  <circle cx="256" cy="236" r="160" fill="none" stroke="rgba(78,142,247,.08)" stroke-width="1"/>
+
+  <!-- 上升箭头（代表涨势分析） -->
+  <g transform="translate(256,210)">
+    <!-- 箭头主体 -->
+    <line x1="0" y1="60" x2="0" y2="-60" stroke="url(#accent)" stroke-width="14" stroke-linecap="round"/>
+    <!-- 箭头尖 -->
+    <polyline points="-40,-10 0,-65 40,-10" fill="none" stroke="url(#accent)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- 小横线 -->
+    <line x1="-25" y1="40" x2="25" y2="40" stroke="rgba(78,142,247,.4)" stroke-width="6" stroke-linecap="round"/>
+    <line x1="-15" y1="20" x2="15" y2="20" stroke="rgba(78,142,247,.3)" stroke-width="5" stroke-linecap="round"/>
+  </g>
+
+  <!-- 底部波纹（代表数据流） -->
+  <g transform="translate(150,360)">
+    <rect x="0" y="0" width="24" height="10" rx="3" fill="#4e8ef7" opacity="0.8"/>
+    <rect x="30" y="-10" width="24" height="20" rx="3" fill="#6c5ce7" opacity="0.7"/>
+    <rect x="60" y="-18" width="24" height="28" rx="3" fill="#4e8ef7" opacity="0.9"/>
+    <rect x="90" y="-6" width="24" height="16" rx="3" fill="#a29bfe" opacity="0.6"/>
+    <rect x="120" y="-22" width="24" height="32" rx="3" fill="#4e8ef7" opacity="0.85"/>
+    <rect x="150" y="-14" width="24" height="24" rx="3" fill="#6c5ce7" opacity="0.75"/>
+    <rect x="180" y="-8" width="24" height="18" rx="3" fill="#4e8ef7" opacity="0.7"/>
+  </g>
+</svg>

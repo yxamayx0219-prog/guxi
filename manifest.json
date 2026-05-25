@@ -1,0 +1,22 @@
+{
+  "name": "股析 - 股票智能分析",
+  "short_name": "股析",
+  "description": "AI驱动的股票实时行情与智能分析工具",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#0f1118",
+  "background_color": "#0f1118",
+  "lang": "zh-CN",
+  "categories": ["finance", "utilities"],
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "screenshots": []
+}
