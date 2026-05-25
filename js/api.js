@@ -20,35 +20,58 @@ const StockAPI = (() => {
     cache.set(key, { data, time: Date.now(), ttl });
   }
 
+  // === 代理检测 ===
+  const isLocal = (() => {
+    const h = window.location.hostname;
+    return h === 'localhost' || h === '127.0.0.1' || h.startsWith('192.168.') || h === '[::1]';
+  })();
+
+  function proxyURL(url) {
+    if (isLocal || !CONFIG.proxyURL) return url;
+    return CONFIG.proxyURL + '?' + encodeURIComponent(url);
+  }
+
   // === HTTP 请求封装 ===
-  async function fetchJSON(url, options = {}) {
+  async function fetchJSON(url, retryWithProxy = true) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), CONFIG.stockAPI.timeout);
 
-    try {
-      const resp = await fetch(url, {
-        ...options,
-        signal: controller.signal,
-        // 部分东方财富接口需要 Referer
-        headers: {
-          'Accept': 'application/json',
-          ...options.headers,
-        },
-      });
+    async function doFetch(fetchUrl) {
+      try {
+        const resp = await fetch(fetchUrl, {
+          signal: controller.signal,
+          headers: {
+            'Accept': 'application/json',
+            'Referer': 'https://quote.eastmoney.com/',
+          },
+        });
 
-      if (!resp.ok) {
-        throw new Error(`HTTP ${resp.status}: ${resp.statusText}`);
+        if (!resp.ok) {
+          throw new Error(`HTTP ${resp.status}: ${resp.statusText}`);
+        }
+
+        const data = await resp.json();
+        return data;
+      } catch (err) {
+        if (err.name === 'AbortError') {
+          throw new Error('请求超时，请检查网络连接');
+        }
+        throw err;
+      } finally {
+        clearTimeout(timeout);
       }
+    }
 
-      const data = await resp.json();
-      return data;
+    // 先尝试直连
+    try {
+      return await doFetch(url);
     } catch (err) {
-      if (err.name === 'AbortError') {
-        throw new Error('请求超时，请检查网络连接');
+      // 直连失败且非本地环境，走代理重试
+      if (!isLocal && retryWithProxy && CONFIG.proxyURL) {
+        console.log('[API] 直连失败，切换代理:', err.message);
+        return await doFetch(proxyURL(url));
       }
       throw err;
-    } finally {
-      clearTimeout(timeout);
     }
   }
 

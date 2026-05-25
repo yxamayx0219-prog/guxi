@@ -55,8 +55,6 @@ const CONFIG = {
   },
 };
 
-// 防止意外修改
-Object.freeze(CONFIG);
-Object.freeze(CONFIG.deepseek);
-Object.freeze(CONFIG.stockAPI);
-Object.freeze(CONFIG.analysis);
+// CORS 代理地址（部署到 github.io 等非本地环境时自动启用）
+// corsproxy.io 为免费公共代理，如不稳定可替换
+CONFIG.proxyURL = CONFIG.proxyURL || 'https://corsproxy.io/';
